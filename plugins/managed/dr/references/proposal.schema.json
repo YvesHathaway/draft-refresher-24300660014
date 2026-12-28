@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dr specialist proposal",
+  "type": "object",
+  "required": ["run_id", "candidate_id", "role", "operations"],
+  "properties": {
+    "run_id": {"type": "string", "format": "uuid"},
+    "candidate_id": {"type": "string", "format": "uuid"},
+    "role": {"type": "string"},
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["target", "evidence", "operation"],
+        "properties": {
+          "target": {"type": "string"},
+          "evidence": {"type": "string"},
+          "operation": {"enum": ["insert", "delete", "replace", "table_insert_column", "table_update_cell"]},
+          "old_value": {},
+          "new_value": {},
+          "review_required": {"type": "boolean", "default": false},
+          "idempotency_key": {"type": "string"}
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

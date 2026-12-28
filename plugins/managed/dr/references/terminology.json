@@ -1,0 +1,30 @@
+{
+  "language": "zh-CN",
+  "roles": [
+    "原始权益人",
+    "特定原始权益人",
+    "实际融资人",
+    "计划管理人",
+    "资产服务机构",
+    "增信机构",
+    "重要现金流提供方",
+    "监管银行",
+    "托管人"
+  ],
+  "document_families": [
+    "计划说明书",
+    "标准条款",
+    "监管协议",
+    "托管协议",
+    "尽调报告"
+  ],
+  "accounting_scopes": ["合并", "母公司", "调整口径"],
+  "period_kinds": ["时点", "年初至期末", "完整年度", "滚动期间"],
+  "units": ["元", "万元", "亿元", "比率", "百分比"],
+  "rules": {
+    "aliases": "Account-name aliases require an approved mapping and are not numerical conflicts.",
+    "scope": "Do not compare values until entity, scope, metric, period, unit, and version are reconciled.",
+    "consolidation": "Determine scope from labels, historical reconciliation, and lineage rather than worksheet names alone.",
+    "output": "Use the deal documents' established Chinese terminology and preserve 差额支付/差额补足 distinctions unless an approved mapping exists."
+  }
+}

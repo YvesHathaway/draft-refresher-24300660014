@@ -1,0 +1,12 @@
+{
+  "name": "dr",
+  "version": "0.1.0",
+  "description": "Chinese ABS draft refreshing with durable orchestration, evidence gates, and native Microsoft Word revisions.",
+  "commands": "./commands/",
+  "skills": "./skills/",
+  "agents": "./agents/",
+  "interface": {
+    "displayName": "DR: Draft Refresher",
+    "shortDescription": "Start, resume, inspect, or cancel an evidence-driven ABS document refresh."
+  }
+}

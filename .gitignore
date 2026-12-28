@@ -1,0 +1,44 @@
+# Whitelist: only project-owned specifications, skills, dr code/tests,
+# reviewed documents, and synthetic data are eligible for Git.
+/*
+!.gitignore
+!AGENTS.md
+!dr-spec.md
+!skills/
+!Reviewed documents/
+!synthetic data/
+
+# Only the dr plugin is project-owned. Third-party plugins stay local.
+!plugins/
+plugins/*
+!plugins/managed/
+plugins/managed/*
+!plugins/managed/dr/
+
+# Machine-local configuration and credentials.
+config.toml
+mcp.json
+credentials
+credentials/
+
+# Runtime state, sessions, logs, caches, and temporary files.
+.dr/
+sessions/
+logs/
+caches/
+tmp/
+temp/
+*.tmp
+*.temp
+~$*
+
+# Machine-local indexes.
+index/
+indexes/
+*.idx
+*.index
+
+# Hidden files and OS metadata.
+.*
+!.gitignore
+!.env.example
