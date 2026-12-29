@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DR agent structured output",
+  "type": "object",
+  "required": ["schema_version", "role", "run_id", "candidate_id", "verdict"],
+  "properties": {
+    "schema_version": {"type": "integer", "minimum": 1},
+    "role": {"enum": ["source", "accounting", "generator", "critic", "word_execution"]},
+    "run_id": {"type": "string"},
+    "candidate_id": {"type": "string"},
+    "verdict": {"enum": ["ACCEPT", "REVISE", "NEEDS_REVIEW"],
+      "description": "ACCEPT allows continuation only when no blocking or major issue exists."
+    },
+    "calculations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["metric", "old_value", "new_value", "formula", "unit", "evidence"],
+        "properties": {
+          "metric": {"type": "string"},
+          "old_value": {"type": "string"},
+          "new_value": {"type": "string"},
+          "formula": {"type": "string"},
+          "unit": {"type": "string"},
+          "evidence": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "operations": {"type": "array", "items": {"type": "object"}},
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severity", "title", "evidence"],
+        "properties": {
+          "severity": {"enum": ["BLOCKING", "MAJOR", "MINOR"]},
+          "title": {"type": "string"},
+          "evidence": {"type": "string"},
+          "repair": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "coverage": {"type": "object", "additionalProperties": {"type": "boolean"}},
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "sha256", "revision_count", "state"],
+        "properties": {
+          "path": {"type": "string"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "revision_count": {"type": "integer", "minimum": 0},
+          "state": {"enum": ["VERIFIED", "PENDING", "FAILED"]}
+        },
+        "additionalProperties": false
+      }
+    },
+    "summary": {"type": "string"}
+  },
+  "additionalProperties": false
+}

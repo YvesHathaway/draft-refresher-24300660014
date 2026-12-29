@@ -20,6 +20,15 @@ whenToUse: 用户调用 /dr:start 或希望打开 DR 功能菜单时。
 
 不在本菜单展示成果查看、恢复运行或其他功能；这些功能仍可通过各自的独立命令进入。
 
+## Agent 结构化协作规则
+
+需要调用角色时，主会话必须实际调用 `Agent` 工具并指定对应的 `subagent_type`，不能只在回复中提及角色。
+
+- 每个 agent 必须返回 `references/agent-output.schema.json` 约定的单个 JSON 对象，不接受散文或 Markdown 代码块。
+- 输出保存到 `.dr/agent-results/<run_id>/`，并立即运行 `controller/dr.py validate-agent-output 输出路径`。
+- 结果为 `REVISE`、覆盖率不全、哈希不一致或校验失败时，停止后续执行并展示问题；`ACCEPT` 且无 BLOCKING/MAJOR 问题才继续。
+- 后续追问同一角色时，优先使用返回的 `resume` agent ID；不得用自然语言复述代替结构化结果。
+
 ## 二、选项 1：随机生成更新需求更新
 
 调用 `/skill:dr:demo`，并按以下顺序提供选项式交互：
@@ -51,10 +60,14 @@ whenToUse: 用户调用 /dr:start 或希望打开 DR 功能菜单时。
    同一处值出现多次时，返回所有候选位置；需要全部替换时加 `--occurrence all`，只替换某一处在用户确认后使用 `--occurrence 序号`。
 
 4. 在 Kimi Code 中用中文展示定位结果：找到几处、所在段落和前后文。零处匹配时要求用户修正旧值；多处匹配时提供“全部更新”或选择具体位置。不得自行猜测未确认的位置。
-5. **中文表述影响检查**：只检查受新数值影响的事实性表述，例如“占比最大”“收入增长或下降”“整体呈增长趋势”“盈利能力提升”和“主要原因是”。原表述在新数值下仍成立时不提示修改；不再成立或产生歧义时，给出最小修改建议。不要重写模板套话、法律条款、章节结构或文风。用中文表格展示“位置、原文、建议修改、原因”；没有建议时明确回复“本次数据更新不影响中文事实表述，无需改动”。
-6. 让用户分别确认数据和文字建议。可以选择“不修改表述，只更新数据”“仅采用列出的建议”或逐项选择；未获确认的文字不得修改。
-7. 用户确认后，再启动控制器、创建运行和候选版本，把数据任务及已确认的文字建议转换成坐标任务提交给本机 worker 执行。原始文件保持不变，更新版继续生成 Word 原生修订。
-8. 提交状态为 `VERIFIED` 后，运行 `controller/dr.py export-artifact 成果路径`，把新生成的用户成果导出到 `~/Downloads/DR更新成果/<日期-时间>/`，文件名使用“原文件名_更新版.docx”。内部数据库和清单仍保留在项目 `.dr` 中。随后用中文报告运行 ID、下载目录、修订数量和打开状态，再询问是否用 Word 打开已导出的文件。
+5. 使用 `controller/dr.py start 项目名` 创建运行，再调用 `POST /runs/{run_id}/candidates` 创建候选版本，保存真实 run ID 和 candidate ID。
+6. 用 `Agent` 调用 `dr-source` 核验来源分类、报告期、单位、原始文件哈希和更新依据，保存 JSON 到 `.dr/agent-results/<run_id>/` 并运行 `controller/dr.py validate-agent-output 输出路径`。
+7. 用 `Agent` 调用 `dr-accounting` 复核金额、比例和计算依据，保存返回的 JSON 并运行 `controller/dr.py validate-agent-output 输出路径`。
+8. 用 `Agent` 调用 `dr-generator` 编排五类文档 agent，分别检查计划说明书、标准条款、监管协议、托管协议和尽调报告的条款与更新映射。向其提供真实 run ID、candidate ID、修改清单和定位结果，保存合并 JSON 并运行 `controller/dr.py validate-agent-output 输出路径 --require-families`。只有校验通过且结论为 `ACCEPT` 才继续；`REVISE` 或校验失败时先解决问题。
+9. **中文表述影响检查**：只检查受新数值影响的事实性表述，例如“占比最大”“收入增长或下降”“整体呈增长趋势”“盈利能力提升”和“主要原因是”。原表述在新数值下仍成立时不提示修改；不再成立或产生歧义时，给出最小修改建议。不要重写模板套话、法律条款、章节结构或文风。用中文表格展示“位置、原文、建议修改、原因”；没有建议时明确回复“本次数据更新不影响中文事实表述，无需改动”。
+10. 让用户分别确认数据和文字建议。可以选择“不修改表述，只更新数据”“仅采用列出的建议”或逐项选择；未获确认的文字不得修改。
+11. 用户确认后，用同一组 run ID 和 candidate ID，把数据任务及已确认的文字建议转换成坐标任务提交给本机 worker 执行。原始文件保持不变，更新版继续生成 Word 原生修订。
+12. 用 `Agent` 调用 `dr-critic` 和 `dr-word-execution` 复核成果，分别保存审查 JSON 和执行验证 JSON 到 `.dr/agent-results/<run_id>/`，再运行 `controller/dr.py validate-agent-output 输出路径`。只有审查覆盖完整、产物为 `VERIFIED` 且校验通过后，才运行 `controller/dr.py export-artifact 成果路径` 导出到 `~/Downloads/DR更新成果/<日期-时间>/`，文件名使用“原文件名_更新版.docx”。内部数据库和清单仍保留在项目 `.dr` 中。随后用中文报告运行 ID、下载目录、修订数量和打开状态，再询问是否用 Word 打开已导出的文件。
 
 ### B. 使用完整更新依据
 

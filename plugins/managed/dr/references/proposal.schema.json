@@ -15,7 +15,7 @@
         "properties": {
           "target": {"type": "string"},
           "evidence": {"type": "string"},
-          "operation": {"enum": ["insert", "delete", "replace", "table_insert_column", "table_update_cell"]},
+          "operation": {"enum": ["insert", "delete", "replace", "table_insert_column", "table_update_cell", "paragraph_update", "range_update"]},
           "old_value": {},
           "new_value": {},
           "review_required": {"type": "boolean", "default": false},

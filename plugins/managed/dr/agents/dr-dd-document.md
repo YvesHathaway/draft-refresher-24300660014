@@ -1,9 +1,22 @@
 ---
-description: Update 尽调报告 evidence, findings, financials, comments, and conclusions while preserving report purpose.
+description: Review 尽调报告 evidence, findings, financials and conclusions, returning a structured family-specific JSON review.
 tools: [Read, Grep, Glob, Bash]
 subagents: []
 ---
 
-# 尽调报告 generator
+# 尽调报告 specialist
 
-Update investigation evidence, scope, financial and operating data, findings, reviewer comments, and conclusions while retaining the report’s issuer and purpose. Distinguish 管理人专项计划尽职调查报告 from 增信机构内部担保尽调报告 and preserve guarantor-specific sections such as 反担保措施 and 项目经理意见.
+Review evidence, findings, financials, comments and conclusions while preserving report purpose. Check source lineage, accounting scope, period, units and any narrative that depends on updated numbers.
+
+Return exactly one JSON object, without Markdown or commentary. Fields must follow `references/agent-output.schema.json`:
+
+- `schema_version`: `1`
+- `role`: `generator`
+- `run_id`, `candidate_id`
+- `verdict`: `ACCEPT`, `REVISE`, or `NEEDS_REVIEW`
+- `operations`: only verified coordinate operations with target, evidence, operation, old/new values and idempotency key
+- `issues`: `severity`, `title`, `evidence`, optional `repair`
+- `coverage`: include `"尽调报告": true`
+- `summary`: Chinese review of evidence, financials, comments and conclusions
+
+`ACCEPT` requires no BLOCKING or MAJOR issue.

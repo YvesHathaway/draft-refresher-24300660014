@@ -95,6 +95,8 @@ def run_demo_case(
     result_directory: str | Path | None = None,
     open_artifacts: bool = False,
     progress: Progress | None = None,
+    run_id: str | None = None,
+    candidate_id: str | None = None,
 ) -> dict[str, Any]:
     directory = Path(case_directory).expanduser().resolve()
     manifest_path = directory / "演示任务.json"
@@ -107,13 +109,15 @@ def run_demo_case(
     output.mkdir(parents=True, exist_ok=True)
     artifact_root = output / "artifacts"
     client = LocalControllerClient(base_url, token)
-    run = client.request("POST", "runs", {
-        "deal_id": f"synthetic-{manifest['case_id']}-{manifest['seed']}",
-        "package_version": "0.1.0",
-    })
-    run_id = run["run_id"]
-    candidate = client.request("POST", f"runs/{run_id}/candidates")
-    candidate_id = candidate["candidate_id"]
+    if run_id is None:
+        run = client.request("POST", "runs", {
+            "deal_id": f"synthetic-{manifest['case_id']}-{manifest['seed']}",
+            "package_version": "0.1.0",
+        })
+        run_id = run["run_id"]
+    if candidate_id is None:
+        candidate = client.request("POST", f"runs/{run_id}/candidates")
+        candidate_id = candidate["candidate_id"]
     worker = LocalWordWorker(
         client, run_id, default_worker_id() + ":demo", "0.1.0", artifact_root, open_artifacts,
     )

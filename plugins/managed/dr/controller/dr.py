@@ -123,6 +123,8 @@ def demo_refresh(args) -> dict[str, Any]:
     result = run_demo_case(
         args.case_directory, base, os.environ.get("DR_API_TOKEN"), args.output_dir, args.open,
         lambda event: print(json.dumps(event, ensure_ascii=False), file=sys.stderr, flush=True),
+        run_id=args.run_id,
+        candidate_id=args.candidate_id,
     )
     if args.export or args.export_dir:
         export_dir = Path(args.export_dir).expanduser() if args.export_dir else default_download_export_dir(result["案例"])
@@ -151,6 +153,23 @@ def export_artifact(args) -> dict[str, Any]:
     return {"已导出": True, "源成果": str(source), "导出路径": str(target)}
 
 
+def validate_agent_output_command(args) -> dict[str, Any]:
+    from dr_controller.agent_outputs import load_agent_output
+
+    output = load_agent_output(args.path, args.require_families)
+    return {
+        "角色": output.role,
+        "结论": output.verdict,
+        "可继续": output.can_continue,
+        "计算项": len(output.calculations),
+        "操作数": len(output.operations),
+        "问题数": len(output.issues),
+        "覆盖率": output.coverage,
+        "成果数": len(output.artifacts),
+        "摘要": output.summary,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="dr")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -163,6 +182,9 @@ def main() -> int:
         if name == "cancel":
             command.add_argument("--actor", required=True)
             command.add_argument("--reason", required=True)
+    validator = sub.add_parser("validate-agent-output")
+    validator.add_argument("path")
+    validator.add_argument("--require-families", action="store_true")
     server = sub.add_parser("serve")
     server.add_argument("--host", default="127.0.0.1")
     server.add_argument("--port", default=8765, type=int)
@@ -191,6 +213,8 @@ def main() -> int:
     demo.add_argument("--open", action="store_true")
     demo.add_argument("--export", action="store_true")
     demo.add_argument("--export-dir")
+    demo.add_argument("--run-id")
+    demo.add_argument("--candidate-id")
     exporter = sub.add_parser("export-artifact")
     exporter.add_argument("path")
     exporter.add_argument("--export-dir")
@@ -201,7 +225,9 @@ def main() -> int:
     if args.command == "serve":
         serve(args.host, args.port)
         return 0
-    if args.command == "worker":
+    if args.command == "validate-agent-output":
+        result = validate_agent_output_command(args)
+    elif args.command == "worker":
         result = local_worker(args)
     elif args.command == "demo-data":
         result = demo_data(args)

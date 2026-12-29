@@ -28,11 +28,14 @@ whenToUse: 用户需要中文全流程刷稿演示、生成模拟旧稿和新数
 
 ## 三、执行五类文件刷整套材料
 
-1. 启动本机控制器并检查 `/health`。使用 `controller/dr.py serve`，保持后台运行。
-2. 执行 `controller/dr.py demo-refresh 案例目录 --output-dir .dr/demo-results/案例编号 --export`。只有测试者明确要求每份完成后立即打开时才加 `--open`；`--export` 会把五份新生成的 DOCX 和结果摘要复制到 `~/Downloads/DR更新成果/<日期-时间>/`，内部数据库和清单仍保留在 `.dr`。
+1. 启动本机控制器并检查 `/health`。使用 `controller/dr.py serve`，保持后台运行。通过 `controller/dr.py start 项目名` 创建运行，再调用 `POST /runs/{run_id}/candidates` 创建候选版本，保存真实 run ID 和 candidate ID。
+2. 用 `Agent` 调用 `dr-source` 核验来源分类、报告期、单位、原始文件哈希和更新依据，保存 JSON 到 `.dr/agent-results/<run_id>/` 并运行 `controller/dr.py validate-agent-output 输出路径`。
+3. 用 `Agent` 调用 `dr-accounting` 复核随机新数据的计算、单位和勾稽关系，保存 JSON 并运行 `controller/dr.py validate-agent-output 输出路径`。
+4. 用 `Agent` 调用 `dr-generator` 编排计划说明书、标准条款、监管协议、托管协议和尽调报告五类 agent，分别检查各自条款和更新映射。保存合并 JSON，并运行 `controller/dr.py validate-agent-output 输出路径 --require-families`。
+5. 校验通过后，用同一组 run ID 和 candidate ID 执行 `controller/dr.py demo-refresh 案例目录 --output-dir .dr/demo-results/案例编号 --run-id 运行ID --candidate-id 候选ID --export`。只有测试者明确要求每份完成后立即打开时才加 `--open`；`--export` 会把五份新生成的 DOCX 和结果摘要复制到 `~/Downloads/DR更新成果/<日期-时间>/`，内部数据库和清单仍保留在 `.dr`。
 3. 将命令进度转成简洁中文：正在处理第几份、文件种类、成功或失败。不要向测试者倾倒原始 JSON。
 4. 读取 `案例编号_刷稿结果.md` 和 JSON，核对五份文件的状态、产物状态和修订数量。单份失败时展示错误，同时保留其他已完成成果。
-5. 用中文表格展示计划说明书、标准条款、监管协议、托管协议、尽调报告的结果，并明确展示下载目录中的导出路径。只有五份均为已完成且产物为 `VERIFIED` 时，才报告“整套材料全部完成”。
+5. 用 `Agent` 调用 `dr-critic` 和 `dr-word-execution` 复核五份成果，分别保存审查 JSON 和执行验证 JSON 到 `.dr/agent-results/<run_id>/`，再运行 `controller/dr.py validate-agent-output 输出路径`。用中文表格展示五份文件的结果和下载目录中的导出路径。只有五份均为已完成、产物为 `VERIFIED`、agent 覆盖完整且校验通过后，才报告“整套材料全部完成”。
 
 ## 四、在 Word 中展示成果
 

@@ -122,3 +122,18 @@ def test_verified_results_export_to_download_style_directory(store, orchestrator
     second = export_verified_artifact(result["文件"][0]["成果路径"], tmp_path / "重复导出", "成果.docx")
     assert first.name == "成果.docx"
     assert second.name == "成果 (1).docx"
+
+
+def test_demo_runner_reuses_agent_bound_run_and_candidate(store, orchestrator, monkeypatch, tmp_path):
+    install_client(monkeypatch, store, orchestrator)
+    run = orchestrator.start(RunCreate(deal_id="agent-bound", package_version="0.1.0"))
+    candidate = orchestrator.new_candidate(run["run_id"])
+    index = generate_simple_demo(tmp_path / "demo", seed=20261229)
+    case = index["cases"][0]
+    result = run_demo_case(
+        case["directory"], "http://local-test", result_directory=tmp_path / "results",
+        run_id=run["run_id"], candidate_id=candidate["candidate_id"],
+    )
+    assert result["运行ID"] == run["run_id"]
+    assert result["候选版本ID"] == candidate["candidate_id"]
+    assert result["总体状态"] == "全部完成"

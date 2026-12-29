@@ -43,7 +43,7 @@ Use central control with local Word execution:
 - A portable Python worker polls the controller, writes native Open XML revisions, verifies the saved DOCX, registers its hash, and opens verified output in Microsoft Word. Kimi Code starts this worker through `controller/dr.py worker`.
 - A C#/.NET Framework 4.8 VSTO add-in remains available as a Windows task pane and Word COM execution frontend.
 - Local workers use authenticated outbound controller requests, device registration, and fencing tokens. A production deployment additionally uses mutual TLS and short-lived credentials.
-- Deterministic code owns state transitions, calculations, hashes, gates, and export eligibility. LLM specialists classify, map, and draft only inside structured role contracts and source evidence.
+- Deterministic code owns state transitions, calculations, hashes, gates, and export eligibility. LLM specialists classify, map, and draft only inside structured role contracts and source evidence. Agent calls return schema-bound JSON that is persisted and validated by controller code before execution continues.
 
 Local Kimi Code delivery targets macOS and Windows with desktop Microsoft Word. The first production validation target remains Windows 11 with 64-bit Microsoft 365 desktop Word.
 
@@ -70,7 +70,7 @@ Every edit must bind to evidence and an exact semantic target. Agents submit pro
 - **Accounting & Deal-Model specialist:** reconciles entity/scope/period/unit/metric definitions, aliases, adjustments, and dependencies.
 - **Generator lead:** coordinates the five document generators and integrates one candidate package.
 - **Document generators:** 计划说明书、标准条款、监管协议、托管协议、尽调报告 specialists working from the same deal graph.
-- **Windows Execution specialist:** applies idempotent edit batches through Word COM and returns artifact and revision evidence.
+- **Word Execution specialist:** validates local Open XML batches on macOS or Windows and returns structured artifact hashes and revision evidence.
 - **Critic lead:** obtains fresh reports from Data & Evidence, Robustness, Execution, and Risk & Controls critics for every candidate.
 - **Reconciliation worker:** classifies pending/running/verified/missing/inconsistent work and restores a safe schedule after interruption.
 
