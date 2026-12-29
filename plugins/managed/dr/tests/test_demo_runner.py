@@ -1,7 +1,12 @@
 import json
 from pathlib import Path
 
-from dr_controller.demo_runner import run_demo_case
+from dr_controller.demo_runner import (
+    default_download_export_dir,
+    export_demo_results,
+    export_verified_artifact,
+    run_demo_case,
+)
 from dr_controller.domain import RunCreate
 from dr_controller.synthetic_documents import generate_simple_demo
 
@@ -92,3 +97,28 @@ def test_demo_runner_continues_after_a_document_failure(store, orchestrator, mon
     assert len(store.list_submissions(result["运行ID"])) == 4
     summary = json.loads((tmp_path / "results" / "案例A_刷稿结果.json").read_text(encoding="utf-8"))
     assert summary["失败数量"] == 1
+
+
+def test_verified_results_export_to_download_style_directory(store, orchestrator, monkeypatch, tmp_path):
+    install_client(monkeypatch, store, orchestrator)
+    index = generate_simple_demo(tmp_path / "demo", seed=20261229)
+    case = index["cases"][0]
+    result = run_demo_case(case["directory"], "http://local-test", result_directory=tmp_path / "results")
+    fake_home = tmp_path / "home"
+    monkeypatch.setenv("HOME", str(fake_home))
+    export_dir = default_download_export_dir(result["案例"])
+    assert export_dir.is_relative_to(fake_home / "Downloads" / "DR更新成果")
+    exported = export_demo_results(result, export_dir)
+    assert exported["导出目录"] == str(export_dir)
+    assert len(exported["导出文件"]) == 7
+    for item in exported["导出文件"]:
+        path = Path(item["路径"])
+        assert path.is_file()
+        if path.suffix == ".docx":
+            original = next(Path(entry["成果路径"]) for entry in result["文件"] if entry["文件种类"] == item["文件种类"])
+            assert path.read_bytes() == original.read_bytes()
+            assert "_更新版.docx" in path.name
+    first = export_verified_artifact(result["文件"][0]["成果路径"], tmp_path / "重复导出", "成果.docx")
+    second = export_verified_artifact(result["文件"][0]["成果路径"], tmp_path / "重复导出", "成果.docx")
+    assert first.name == "成果.docx"
+    assert second.name == "成果 (1).docx"

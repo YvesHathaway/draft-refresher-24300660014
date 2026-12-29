@@ -117,13 +117,38 @@ def locate_edits(args) -> dict[str, Any]:
 
 
 def demo_refresh(args) -> dict[str, Any]:
-    from dr_controller.demo_runner import run_demo_case
+    from dr_controller.demo_runner import _result_markdown, default_download_export_dir, export_demo_results, run_demo_case
 
     base = os.environ.get("DR_CONTROLLER_URL", "http://127.0.0.1:8765")
-    return run_demo_case(
+    result = run_demo_case(
         args.case_directory, base, os.environ.get("DR_API_TOKEN"), args.output_dir, args.open,
         lambda event: print(json.dumps(event, ensure_ascii=False), file=sys.stderr, flush=True),
     )
+    if args.export or args.export_dir:
+        export_dir = Path(args.export_dir).expanduser() if args.export_dir else default_download_export_dir(result["案例"])
+        result = export_demo_results(result, export_dir)
+        summary = Path(result["结果摘要"])
+        summary.with_suffix(".json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        summary.write_text(_result_markdown(result), encoding="utf-8")
+    return result
+
+
+def export_artifact(args) -> dict[str, Any]:
+    from dr_controller.demo_runner import default_download_export_dir, export_verified_artifact
+
+    source = Path(args.path).expanduser().resolve()
+    if args.export_dir:
+        directory = Path(args.export_dir).expanduser()
+    else:
+        directory = default_download_export_dir("单文件更新")
+    filename = args.name
+    if filename is None:
+        stem = source.stem
+        if stem.endswith("_更新中"):
+            stem = stem[: -len("_更新中")] + "_更新版"
+        filename = stem + source.suffix
+    target = export_verified_artifact(source, directory, filename)
+    return {"已导出": True, "源成果": str(source), "导出路径": str(target)}
 
 
 def main() -> int:
@@ -164,6 +189,12 @@ def main() -> int:
     demo.add_argument("case_directory")
     demo.add_argument("--output-dir", default=os.environ.get("DR_DEMO_RESULT_DIR"))
     demo.add_argument("--open", action="store_true")
+    demo.add_argument("--export", action="store_true")
+    demo.add_argument("--export-dir")
+    exporter = sub.add_parser("export-artifact")
+    exporter.add_argument("path")
+    exporter.add_argument("--export-dir")
+    exporter.add_argument("--name")
     opener = sub.add_parser("open")
     opener.add_argument("path")
     args = parser.parse_args()
@@ -180,6 +211,8 @@ def main() -> int:
         result = locate_edits(args)
     elif args.command == "demo-refresh":
         result = demo_refresh(args)
+    elif args.command == "export-artifact":
+        result = export_artifact(args)
     elif args.command == "open":
         from dr_controller.openxml_word import open_in_word
 

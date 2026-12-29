@@ -19,6 +19,14 @@ def test_start_opens_two_option_chinese_menu_with_random_update_first():
     assert "聊天说明要改哪些数据" in text
     assert "locate-edits" in text
     assert "不得自行猜测未确认的位置" in text
+    assert "中文表述影响检查" in text
+    assert "位置、原文、建议修改、原因" in text
+    assert "本次数据更新不影响中文事实表述，无需改动" in text
+    assert "不修改表述，只更新数据" in text
+    assert "必要性" not in text
+    assert "export-artifact" in text
+    assert "~/Downloads/DR更新成果/<日期-时间>/" in text
+    assert "内部数据库和清单仍保留在项目 `.dr` 中" in text
 
 
 def test_evo_requires_confirmation_and_verification_before_release():

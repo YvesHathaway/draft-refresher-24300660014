@@ -88,3 +88,22 @@ def test_locate_edits_cli_returns_chinese_json(tmp_path):
     result = json.loads(process.stdout)
     assert result["status"] == "ready"
     assert result["operations"][0]["operation"] == "range_update"
+
+
+def test_export_artifact_cli_uses_user_facing_updated_name(tmp_path):
+    source = make_docx(tmp_path / "export-source.docx", paragraphs=["营业收入1.00万元。"])
+    located = locate_range_edits(source, [{"old_value": "1.00万元", "new_value": "2.00万元"}])
+    result = apply_operations(source, located["operations"], tmp_path)
+    export_dir = tmp_path / "导出成果"
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(ROOT / "source")
+    process = subprocess.run(
+        [sys.executable, str(ROOT / "controller" / "dr.py"), "export-artifact", result.path, "--export-dir", str(export_dir)],
+        cwd=ROOT, env=env, text=True, capture_output=True, timeout=30,
+    )
+    assert process.returncode == 0, process.stderr
+    payload = json.loads(process.stdout)
+    exported = Path(payload["导出路径"])
+    assert exported.is_file()
+    assert exported.name == "export-source_更新版.docx"
+    assert exported.read_bytes() == Path(result.path).read_bytes()

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
+import time
 from pathlib import Path
 from typing import Any, Callable
 
@@ -25,8 +27,65 @@ def _result_markdown(result: dict[str, Any]) -> str:
     ]
     for item in result["文件"]:
         lines.append(f"| {item['文件种类']} | {item['状态']} | {item.get('修订数量', 0)} | {item.get('成果路径', '')} | {item.get('错误', '')} |")
-    lines.extend(["", "原始旧稿保持不变。成果路径指向本机文件，可在 Kimi Code 中要求逐份或全部打开。", ""])
+    lines.extend(["", "原始旧稿保持不变。成果路径指向本机文件，可在 Kimi Code 中要求逐份或全部打开。"])
+    if result.get("导出目录"):
+        lines.extend(["", "## 下载目录成果", "", f"- 导出目录：`{result['导出目录']}`", ""])
+        for item in result.get("导出文件", []):
+            lines.append(f"- {item['文件种类']}：`{item['路径']}`")
+    lines.append("")
     return "\n".join(lines)
+
+
+def default_download_export_dir(label: str) -> Path:
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    return Path.home() / "Downloads" / "DR更新成果" / f"{stamp}-{label}"
+
+
+def export_verified_artifact(artifact_path: str | Path, export_directory: str | Path, filename: str | None = None) -> Path:
+    source = Path(artifact_path)
+    if not source.is_file():
+        raise FileNotFoundError(f"成果文件不存在：{source}")
+    manifest_path = source.with_name(source.name + ".manifest.json")
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"成果清单不存在：{manifest_path}")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    expected = manifest.get("artifact_sha256") or manifest.get("sha256")
+    actual = sha256_file(source)
+    if expected and actual != expected:
+        raise ValueError("成果哈希与清单不一致，已停止导出")
+    destination_dir = Path(export_directory).expanduser().resolve()
+    destination_dir.mkdir(parents=True, exist_ok=True)
+    destination = destination_dir / (filename or source.name)
+    counter = 1
+    while destination.exists():
+        destination = destination_dir / f"{destination.stem} ({counter}){destination.suffix}"
+        counter += 1
+    shutil.copy2(source, destination)
+    return destination
+
+
+def export_demo_results(result: dict[str, Any], export_directory: str | Path) -> dict[str, Any]:
+    exported = []
+    for index, item in enumerate(result["文件"], 1):
+        if item["状态"] != "已完成" or item.get("产物状态") != "VERIFIED" or not item.get("成果路径"):
+            continue
+        target = export_verified_artifact(item["成果路径"], export_directory, f"{index:02d}_{item['文件种类']}_更新版.docx")
+        exported.append({"文件种类": item["文件种类"], "路径": str(target)})
+    if not exported:
+        raise ValueError("没有已验证成果可导出")
+    summary_markdown = Path(result["结果摘要"])
+    if summary_markdown.is_file():
+        target = Path(export_directory).expanduser().resolve() / "刷稿结果摘要.md"
+        shutil.copy2(summary_markdown, target)
+        exported.append({"文件种类": "结果摘要", "路径": str(target)})
+    summary_json = summary_markdown.with_suffix(".json")
+    if summary_json.is_file():
+        target = Path(export_directory).expanduser().resolve() / "刷稿结果.json"
+        shutil.copy2(summary_json, target)
+        exported.append({"文件种类": "结果JSON", "路径": str(target)})
+    result["导出目录"] = str(Path(export_directory).expanduser().resolve())
+    result["导出文件"] = exported
+    return result
 
 
 def run_demo_case(
