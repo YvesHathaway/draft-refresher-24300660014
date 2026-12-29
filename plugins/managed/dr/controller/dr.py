@@ -116,6 +116,20 @@ def locate_edits(args) -> dict[str, Any]:
     return locate_range_edits(args.source, edits, occurrence)
 
 
+def analyze_edits(args) -> dict[str, Any]:
+    from dr_controller.related_updates import analyze_related_edits
+
+    edits = []
+    for value in args.edit:
+        if "=" not in value:
+            raise ValueError("--edit 必须使用“旧值=新值”格式")
+        old_value, new_value = value.split("=", 1)
+        if not old_value.strip() or not new_value.strip():
+            raise ValueError("--edit 的旧值和新值不能为空")
+        edits.append({"old_value": old_value.strip(), "new_value": new_value.strip()})
+    return analyze_related_edits(args.source, edits)
+
+
 def demo_refresh(args) -> dict[str, Any]:
     from dr_controller.demo_runner import _result_markdown, default_download_export_dir, export_demo_results, run_demo_case
 
@@ -207,6 +221,9 @@ def main() -> int:
     locator.add_argument("source")
     locator.add_argument("--edit", action="append", required=True)
     locator.add_argument("--occurrence")
+    analyzer = sub.add_parser("analyze-edits")
+    analyzer.add_argument("source")
+    analyzer.add_argument("--edit", action="append", required=True)
     demo = sub.add_parser("demo-refresh")
     demo.add_argument("case_directory")
     demo.add_argument("--output-dir", default=os.environ.get("DR_DEMO_RESULT_DIR"))
@@ -235,6 +252,8 @@ def main() -> int:
         result = demo_variant(args)
     elif args.command == "locate-edits":
         result = locate_edits(args)
+    elif args.command == "analyze-edits":
+        result = analyze_edits(args)
     elif args.command == "demo-refresh":
         result = demo_refresh(args)
     elif args.command == "export-artifact":

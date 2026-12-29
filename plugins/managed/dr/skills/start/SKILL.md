@@ -51,23 +51,20 @@ whenToUse: 用户调用 /dr:start 或希望打开 DR 功能菜单时。
 
 1. 确认目标文件路径和 Microsoft Word 安装情况。真实文件保留在本机。
 2. 把聊天内容整理成修改清单，至少包含：目标文件、旧值、新值。新值缺失时先询问；需要根据财报或其他来源计算时，说明计算依据并让用户确认结果。
-3. 对每个目标文件运行：
+3. 对每个目标文件运行只读关联分析：
 
    ```bash
-   controller/dr.py locate-edits 文件路径 --edit "旧值=新值"
+   controller/dr.py analyze-edits 文件路径 --edit "旧值=新值"
    ```
 
-   同一处值出现多次时，返回所有候选位置；需要全部替换时加 `--occurrence all`，只替换某一处在用户确认后使用 `--occurrence 序号`。
+   该命令识别同值的不同数字格式，并按合并表头、报告期、业务板块和科目检查合计、占比、毛利率、净利润率及同比增速。它只生成预览，不修改 Word。零处匹配时要求用户修正旧值；多处匹配时展示全部段落、表格和前后文，不得自行猜测未确认的位置。
 
-4. 在 Kimi Code 中用中文展示定位结果：找到几处、所在段落和前后文。零处匹配时要求用户修正旧值；多处匹配时提供“全部更新”或选择具体位置。不得自行猜测未确认的位置。
-5. 使用 `controller/dr.py start 项目名` 创建运行，再调用 `POST /runs/{run_id}/candidates` 创建候选版本，保存真实 run ID 和 candidate ID。
-6. 用 `Agent` 调用 `dr-source` 核验来源分类、报告期、单位、原始文件哈希和更新依据，保存 JSON 到 `.dr/agent-results/<run_id>/` 并运行 `controller/dr.py validate-agent-output 输出路径`。
-7. 用 `Agent` 调用 `dr-accounting` 复核金额、比例和计算依据，保存返回的 JSON 并运行 `controller/dr.py validate-agent-output 输出路径`。
-8. 用 `Agent` 调用 `dr-generator` 编排五类文档 agent，分别检查计划说明书、标准条款、监管协议、托管协议和尽调报告的条款与更新映射。向其提供真实 run ID、candidate ID、修改清单和定位结果，保存合并 JSON 并运行 `controller/dr.py validate-agent-output 输出路径 --require-families`。只有校验通过且结论为 `ACCEPT` 才继续；`REVISE` 或校验失败时先解决问题。
-9. **中文表述影响检查**：只检查受新数值影响的事实性表述，例如“占比最大”“收入增长或下降”“整体呈增长趋势”“盈利能力提升”和“主要原因是”。原表述在新数值下仍成立时不提示修改；不再成立或产生歧义时，给出最小修改建议。不要重写模板套话、法律条款、章节结构或文风。用中文表格展示“位置、原文、建议修改、原因”；没有建议时明确回复“本次数据更新不影响中文事实表述，无需改动”。
-10. 让用户分别确认数据和文字建议。可以选择“不修改表述，只更新数据”“仅采用列出的建议”或逐项选择；未获确认的文字不得修改。
-11. 用户确认后，用同一组 run ID 和 candidate ID，把数据任务及已确认的文字建议转换成坐标任务提交给本机 worker 执行。原始文件保持不变，更新版继续生成 Word 原生修订。
-12. 用 `Agent` 调用 `dr-critic` 和 `dr-word-execution` 复核成果，分别保存审查 JSON 和执行验证 JSON 到 `.dr/agent-results/<run_id>/`，再运行 `controller/dr.py validate-agent-output 输出路径`。只有审查覆盖完整、产物为 `VERIFIED` 且校验通过后，才运行 `controller/dr.py export-artifact 成果路径` 导出到 `~/Downloads/DR更新成果/<日期-时间>/`，文件名使用“原文件名_更新版.docx”。内部数据库和清单仍保留在项目 `.dr` 中。随后用中文报告运行 ID、下载目录、修订数量和打开状态，再询问是否用 Word 打开已导出的文件。
+4. 在 Kimi Code 中分四部分展示中文预览：**直接更新、派生更新、待确认会计影响、中文表述检查**。每项列示位置、旧值、新值或候选值、公式和假设。担保机构、增信机构等其他主体的同名科目不得混入当前主体的更新。未完成关联分析，不得提交 Word 任务。
+5. **Agent 结构化复核**：需要复核金额、比例和计算依据时，用 `Agent` 调用 `dr-accounting`，保存返回的 JSON 并运行 `controller/dr.py validate-agent-output 输出路径`。只有校验通过且结论为 `ACCEPT` 才继续；`REVISE` 或校验失败时先解决问题。
+6. **中文表述影响检查**：使用分析结果逐条检查“占比最大”“收入增长或下降”“整体呈增长趋势”“盈利能力提升”和“主要原因是”等事实性表述。用中文表格展示“位置、原文、建议修改、结论、原因”；原表述仍成立时显示“建议保留”，不再成立时给出最小修改建议。不要重写模板套话、法律条款、章节结构或文风。没有受影响表述时明确回复“本次数据更新未识别到受影响的中文事实表述”。
+7. 让用户分别确认直接更新、派生更新、会计影响和文字建议。可以选择“不修改表述，只更新数据”“仅采用列出的建议”或逐项选择；未获确认的文字不得修改。待确认会计影响未明确处理口径前，不得提交受影响的利润及收益率任务，其他已确认的独立任务可以继续。
+8. 用户确认后，使用 `controller/dr.py start 项目名` 创建运行，再调用 `POST /runs/{run_id}/candidates` 创建候选版本，保存真实 run ID 和 candidate ID。把已确认的直接更新、派生更新及文字建议中的坐标操作提交给本机 worker 执行。原始文件保持不变，更新版继续生成 Word 原生修订。
+9. 用 `Agent` 调用 `dr-critic` 和 `dr-word-execution` 复核成果，分别保存审查 JSON 和执行验证 JSON 到 `.dr/agent-results/<run_id>/`，再运行 `controller/dr.py validate-agent-output 输出路径`。只有审查覆盖完整、产物为 `VERIFIED` 且校验通过后，才运行 `controller/dr.py export-artifact 成果路径` 导出到 `~/Downloads/DR更新成果/<日期-时间>/`，文件名使用“原文件名_更新版.docx”。内部数据库和清单仍保留在项目 `.dr` 中。随后用中文报告运行 ID、下载目录、修订数量、关联更新数量和打开状态，再询问是否用 Word 打开已导出的文件。
 
 ### B. 使用完整更新依据
 

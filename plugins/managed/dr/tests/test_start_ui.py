@@ -17,20 +17,22 @@ def test_start_opens_two_option_chinese_menu_with_random_update_first():
     assert "刷整套材料" in text
     assert "整包刷稿" not in text
     assert "聊天说明要改哪些数据" in text
-    assert "locate-edits" in text
+    assert "analyze-edits" in text
     assert "不得自行猜测未确认的位置" in text
+    assert "直接更新、派生更新、待确认会计影响、中文表述检查" in text
+    assert "未完成关联分析，不得提交 Word 任务" in text
     assert "中文表述影响检查" in text
-    assert "位置、原文、建议修改、原因" in text
-    assert "本次数据更新不影响中文事实表述，无需改动" in text
+    assert "位置、原文、建议修改、结论、原因" in text
+    assert "建议保留" in text
+    assert "本次数据更新未识别到受影响的中文事实表述" in text
+    assert "分别确认直接更新、派生更新、会计影响和文字建议" in text
     assert "不修改表述，只更新数据" in text
     assert "必要性" not in text
     assert "Agent" in text and "subagent_type" in text
     assert "dr-accounting" in text
     assert "dr-critic" in text
-    assert "dr-source" in text
-    assert "dr-generator" in text
+    assert "dr-generator" not in text
     assert "计划说明书" in text and "标准条款" in text and "监管协议" in text and "托管协议" in text and "尽调报告" in text
-    assert "--require-families" in text
     assert "validate-agent-output" in text
     assert "export-artifact" in text
     assert "~/Downloads/DR更新成果/<日期-时间>/" in text

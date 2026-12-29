@@ -11,7 +11,11 @@ def make_docx(path: Path, paragraphs=(), tables=(), insertions=(), track_changes
     for table in tables:
         rows = []
         for row in table:
-            cells = "".join(f"<w:tc><w:p><w:r><w:t>{cell}</w:t></w:r></w:p></w:tc>" for cell in row)
+            cells = ""
+            for cell in row:
+                text = cell["text"] if isinstance(cell, dict) else cell
+                span = f'<w:tcPr><w:gridSpan w:val="{cell["gridSpan"]}"/></w:tcPr>' if isinstance(cell, dict) and cell.get("gridSpan") else ""
+                cells += f"<w:tc>{span}<w:p><w:r><w:t>{text}</w:t></w:r></w:p></w:tc>"
             rows.append(f"<w:tr>{cells}</w:tr>")
         body.append(f"<w:tbl>{''.join(rows)}</w:tbl>")
     for text in insertions:
