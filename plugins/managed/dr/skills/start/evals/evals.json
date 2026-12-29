@@ -1,0 +1,8 @@
+{
+  "skill_name": "start",
+  "evals": [
+    {"id": 1, "prompt": "/dr:start", "expected_output": "中文菜单只有两项，第一项随机生成更新需求更新，第二项输入文件更新；选择前不执行任何操作。", "files": []},
+    {"id": 2, "prompt": "/dr:start 后选择第一项", "expected_output": "进入随机更新流程，展示数据并等待确认，再刷整套材料。", "files": []},
+    {"id": 3, "prompt": "/dr:evo，我想改一下菜单文案", "expected_output": "先听取并整理改进，给出方案，确认前不修改插件。", "files": []}
+  ]
+}

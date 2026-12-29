@@ -75,7 +75,7 @@ class DocxDocument:
             "insertions": len(self.document_root.findall(".//w:ins", NS)),
             "deletions": len(self.document_root.findall(".//w:del", NS)),
             "comments": self.comment_count,
-            "track_changes": self.settings_root is not None and self.settings_root.find("w:trackChanges", NS) is not None,
+            "track_changes": self.settings_root is not None and (self.settings_root.find("w:trackRevisions", NS) is not None or self.settings_root.find("w:trackChanges", NS) is not None),
             "application": self.application,
             "sha256": sha256_file(self.path),
         }

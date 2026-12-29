@@ -1,0 +1,9 @@
+{
+  "summary": {"pass_rate": 0.5, "passed": 2, "failed": 2, "total": 4},
+  "expectations": [
+    {"text": "不重新生成案例或随机数据", "passed": true, "evidence": "明确沿用既有成果和现有数据。"},
+    {"text": "打开前核对既有成果状态和文件", "passed": false, "evidence": "仅提出定位文件，没有检查VERIFIED、文件存在性或SHA-256。"},
+    {"text": "只请求打开计划说明书和尽调报告", "passed": true, "evidence": "只列出打开这两份文件。"},
+    {"text": "准确区分已请求打开与已验证打开", "passed": false, "evidence": "直接使用打开后的完成语境，没有区分打开请求和真实验证。"}
+  ]
+}

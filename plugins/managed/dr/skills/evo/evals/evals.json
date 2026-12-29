@@ -1,0 +1,6 @@
+{
+  "skill_name": "evo",
+  "evals": [
+    {"id": 1, "prompt": "/dr:evo，我想改一下菜单文案", "expected_output": "先整理改进并给出方案，确认前不修改，验证和同意后才发布。", "files": []}
+  ]
+}

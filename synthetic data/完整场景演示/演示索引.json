@@ -1,0 +1,39 @@
+{
+  "output": "/Users/DELL/aic/draft-refresher黄裕洋24300660014/synthetic data/完整场景演示",
+  "seed": 20261229,
+  "families": [
+    "计划说明书",
+    "标准条款",
+    "监管协议",
+    "托管协议",
+    "尽调报告"
+  ],
+  "cases": [
+    {
+      "case_id": "案例A",
+      "title": "云汀承樾供水收费收益权资产支持专项计划（案例A）",
+      "directory": "/Users/DELL/aic/draft-refresher黄裕洋24300660014/synthetic data/完整场景演示/案例A",
+      "manifest": "/Users/DELL/aic/draft-refresher黄裕洋24300660014/synthetic data/完整场景演示/案例A/演示任务.json",
+      "preview": "/Users/DELL/aic/draft-refresher黄裕洋24300660014/synthetic data/完整场景演示/案例A/新数据/更新数据预览.md",
+      "workbook": "/Users/DELL/aic/draft-refresher黄裕洋24300660014/synthetic data/完整场景演示/案例A/新数据/更新数据.xlsx",
+      "document_count": 5,
+      "operation_count": 3965,
+      "paragraph_count": 11793,
+      "table_count": 123
+    },
+    {
+      "case_id": "案例B",
+      "title": "远川屿禾供水收费收益权资产支持专项计划（案例B）",
+      "directory": "/Users/DELL/aic/draft-refresher黄裕洋24300660014/synthetic data/完整场景演示/案例B",
+      "manifest": "/Users/DELL/aic/draft-refresher黄裕洋24300660014/synthetic data/完整场景演示/案例B/演示任务.json",
+      "preview": "/Users/DELL/aic/draft-refresher黄裕洋24300660014/synthetic data/完整场景演示/案例B/新数据/更新数据预览.md",
+      "workbook": "/Users/DELL/aic/draft-refresher黄裕洋24300660014/synthetic data/完整场景演示/案例B/新数据/更新数据.xlsx",
+      "document_count": 5,
+      "operation_count": 3963,
+      "paragraph_count": 11793,
+      "table_count": 123
+    }
+  ],
+  "guide": "/Users/DELL/aic/draft-refresher黄裕洋24300660014/synthetic data/完整场景演示/演示指南.md",
+  "template_mode": "完整历史结构去敏"
+}

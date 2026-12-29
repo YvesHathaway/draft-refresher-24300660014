@@ -276,7 +276,7 @@ def compare_facts(left: Fact, right: Fact, approved_aliases: frozenset[tuple[str
 class EditOperation(Model):
     target: str
     evidence: str
-    operation: Literal["insert", "delete", "replace", "table_insert_column", "table_update_cell"]
+    operation: Literal["insert", "delete", "replace", "table_insert_column", "table_update_cell", "paragraph_update", "range_update"]
     old_value: Any = None
     new_value: Any = None
     review_required: bool = False

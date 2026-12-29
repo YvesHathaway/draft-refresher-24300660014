@@ -1,12 +1,12 @@
 {
   "name": "dr",
   "version": "0.1.0",
-  "description": "Chinese ABS draft refreshing with durable orchestration, evidence gates, and native Microsoft Word revisions.",
+  "description": "在本机 Kimi Code 中进行 ABS 刷稿、中文五类文件虚构演示、原生 Word 修订与成果展示。",
   "commands": "./commands/",
   "skills": "./skills/",
   "agents": "./agents/",
   "interface": {
     "displayName": "DR: Draft Refresher",
-    "shortDescription": "Start, resume, inspect, or cancel an evidence-driven ABS document refresh."
+    "shortDescription": "中文菜单式 ABS 刷稿：随机生成更新需求更新或输入文件更新。"
   }
 }

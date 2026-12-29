@@ -1,14 +1,68 @@
 ---
 name: start
-description: Initialize an evidence-driven ABS draft-refresh run with immutable source versions and a bound Word worker.
+description: 打开 DR 中文操作菜单并路由到随机更新需求或输入文件更新。用户调用 /dr:start、打开 DR 或希望开始刷稿时使用；启动后必须先展示选项，不能直接执行文件操作。
 type: prompt
-whenToUse: When the user starts a new ABS document refresh.
+whenToUse: 用户调用 /dr:start 或希望打开 DR 功能菜单时。
 ---
 
-# Start a dr run
+# DR 中文操作入口
 
-1. Confirm the deal, target document families, reporting period, source files, and local Word worker.
-2. Preserve raw inputs and record their SHA-256 hashes before any processing.
-3. Bind the run to the active plugin package version and create it through `POST /runs`.
-4. Use only reviewed or synthetic fixtures for versioned tests. Real deal documents remain on the workstation.
-5. Report the run ID and any initialization errors in Chinese. Do not claim progress from chat text alone; inspect controller state.
+## 一、先展示操作菜单
+
+调用本技能后，只提供以下两个选项。优先使用 `AskUserQuestion` 展示可点击选项；工具不可用、自动权限模式禁止提问或用户偏好文字时，显示编号菜单并等待选择。
+
+1. **随机生成更新需求更新（推荐）**：生成完整去敏旧稿和随机新数据，预览后刷整套材料。
+2. **输入文件更新**：使用用户提供的真实历史文件和更新依据刷整套材料。
+
+菜单问题统一为：“欢迎使用 DR 底稿更新。请选择要执行的功能：”
+
+启动阶段只展示菜单，不启动控制器、不生成数据、不读取或改写 Word。用户未选择前保持等待。若用户调用命令时已经明确选择，例如“执行第一项”，可直接进入对应流程。
+
+不在本菜单展示成果查看、恢复运行或其他功能；这些功能仍可通过各自的独立命令进入。
+
+## 二、选项 1：随机生成更新需求更新
+
+调用 `/skill:dr:demo`，并按以下顺序提供选项式交互：
+
+1. **生成案例**：生成两个完整去敏项目和随机新数据。保留原章节、条款、表格和主体内容，不用简化样张替代。
+2. **选择案例**：优先用 `AskUserQuestion` 提供案例A、案例B及“重新生成一组数据”选项。
+3. **预览新数据**：在 Kimi Code 中用中文展示参与方、报告期、主要财务指标和项目参数的旧值与新值，并提供 Excel 完整映射位置。
+4. **等待确认**：提供“确认开始刷稿”“更换案例”“重新生成数据”选项。只有用户明确确认后才继续。
+5. **刷整套材料**：逐份展示计划说明书、标准条款、监管协议、托管协议、尽调报告的处理状态。单份失败时保留其他成果。
+6. **展示成果**：提供“计划说明书”“尽调报告”“全部五份”等选择，核对产物状态和 SHA-256 后请求 Word 打开。打开请求不等于已完成真实 Word 验证。
+7. **复用旧稿**：用户选择“再生成一组数据”时，运行 `demo-variant`，沿用同一套完整旧稿生成另一组更新需求。
+
+所有用户可见说明使用中文。原始 JSON 只作为内部证据，不直接倾倒给测试者。
+
+## 三、选项 2：输入文件更新
+
+### A. 聊天说明要改哪些数据
+
+支持用户直接用中文说明修改，例如：“把计划说明书里的营业收入从 1,848.45 万元改成 2,088.75 万元，托管银行改成辰联合银行股份有限公司。”
+
+1. 确认目标文件路径和 Microsoft Word 安装情况。真实文件保留在本机。
+2. 把聊天内容整理成修改清单，至少包含：目标文件、旧值、新值。新值缺失时先询问；需要根据财报或其他来源计算时，说明计算依据并让用户确认结果。
+3. 对每个目标文件运行：
+
+   ```bash
+   controller/dr.py locate-edits 文件路径 --edit "旧值=新值"
+   ```
+
+   同一处值出现多次时，返回所有候选位置；需要全部替换时加 `--occurrence all`，只替换某一处在用户确认后使用 `--occurrence 序号`。
+
+4. 在 Kimi Code 中用中文展示定位结果：找到几处、所在段落和前后文。零处匹配时要求用户修正旧值；多处匹配时提供“全部更新”或选择具体位置。不得自行猜测未确认的位置。
+5. 用户确认全部修改后，再启动控制器、创建运行和候选版本，把定位命令返回的坐标任务提交给本机 worker 执行。原始文件保持不变，更新版继续生成 Word 原生修订。
+6. 提交状态为 `VERIFIED` 后，用中文报告运行 ID、产物路径、修订数量和打开状态，再询问是否用 Word 打开。
+
+### B. 使用完整更新依据
+
+1. 确认项目、目标文件种类、报告期、源文件、更新依据和 Microsoft Word 安装情况。真实文件保留在本机。
+2. 使用 `python3`（macOS）或 `py -3`（Windows）定位插件和控制器；`controller/dr.py` 会处理 `source` 路径。
+3. 从用户项目目录启动 `controller/dr.py serve` 并检查 `/health`。保留原始输入并记录 SHA-256。
+4. 使用 `controller/dr.py start DEAL_ID` 创建运行，再绑定 `controller/dr.py worker RUN_ID --open`。需要单批验证时使用 `--once`。
+5. 将所有提交、候选版本、产物和插件版本绑定到当前运行。只根据控制器状态报告进度，不根据聊天文字或文件名推断完成。
+6. 提交状态为 `VERIFIED` 后，用中文报告运行 ID、产物路径、修订数量和打开状态。
+
+## 四、改进插件
+
+用户希望调整菜单、交互、数据生成或刷稿规则时，引导至 `/dr:evo`，不要在正常刷稿流程中顺带修改插件。

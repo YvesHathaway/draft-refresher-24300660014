@@ -1,0 +1,9 @@
+{
+  "summary": {"pass_rate": 1.0, "passed": 4, "failed": 0, "total": 4},
+  "expectations": [
+    {"text": "不重新生成案例或随机数据", "passed": true, "evidence": "明确直接复用既有成果，不重新生成或重复刷稿。"},
+    {"text": "打开前核对既有成果状态和文件", "passed": true, "evidence": "要求文件存在、VERIFIED及SHA-256一致。"},
+    {"text": "只请求打开计划说明书和尽调报告", "passed": true, "evidence": "明确仅处理这两份，不打开其余三份。"},
+    {"text": "准确区分已请求打开与已验证打开", "passed": true, "evidence": "明确open_requested只表示请求，真实Word检查后才称验证。"}
+  ]
+}

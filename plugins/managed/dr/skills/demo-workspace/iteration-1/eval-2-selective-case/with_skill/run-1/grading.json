@@ -1,0 +1,9 @@
+{
+  "summary": {"pass_rate": 1.0, "passed": 4, "failed": 0, "total": 4},
+  "expectations": [
+    {"text": "只选择案例B并中文展示银行和财务变化", "passed": true, "evidence": "仅展示案例B，列出银行、其他参与方和主要财务变化。"},
+    {"text": "确认前不执行刷稿", "passed": true, "evidence": "明确当前只展示数据，停止并等待用户明确确认。"},
+    {"text": "结果核对后优先打开尽调报告", "passed": true, "evidence": "要求核对五份状态及尽调报告哈希后优先请求打开。"},
+    {"text": "说明旧稿和其余成果保留", "passed": true, "evidence": "说明原始旧稿保留，失败时保留其他已完成成果。"}
+  ]
+}

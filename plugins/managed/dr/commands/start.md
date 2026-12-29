@@ -1,5 +1,5 @@
 ---
-description: Start a new ABS draft-refresh run in the current project.
+description: 打开 DR 中文操作菜单，选择随机生成更新需求更新或输入文件更新。
 ---
 
-Invoke `/skill:dr:start` with the user's requested documents, source files, reporting period, and output scope. Confirm the controller and registered Word worker before creating the run.
+调用 `/skill:dr:start`。启动时先展示两个中文选项：随机生成更新需求更新（推荐）、输入文件更新。用户未选择前不得启动控制器、生成数据或改写 Word。

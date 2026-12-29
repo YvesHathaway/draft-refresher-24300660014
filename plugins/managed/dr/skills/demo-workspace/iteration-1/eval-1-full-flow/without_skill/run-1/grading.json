@@ -1,0 +1,9 @@
+{
+  "summary": {"pass_rate": 0.25, "passed": 1, "failed": 3, "total": 4},
+  "expectations": [
+    {"text": "全程使用中文并列出五类文件", "passed": true, "evidence": "中文列出五类文件及更新方案。"},
+    {"text": "生成两套完整旧稿和可查看的新数据", "passed": false, "evidence": "展示了新数据，但没有生成或保留两套完整历史旧稿的步骤。"},
+    {"text": "刷稿前展示旧值到新值并等待用户确认", "passed": false, "evidence": "主要展示新数据，没有以旧值到新值的方式呈现待刷稿变化。"},
+    {"text": "明确旧稿保持不变并报告逐份结果", "passed": false, "evidence": "没有明确旧稿保持不变，也没有真实逐份状态与修订数量结果表。"}
+  ]
+}

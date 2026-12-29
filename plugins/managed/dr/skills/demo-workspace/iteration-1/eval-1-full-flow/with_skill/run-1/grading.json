@@ -1,0 +1,9 @@
+{
+  "summary": {"pass_rate": 1.0, "passed": 4, "failed": 0, "total": 4},
+  "expectations": [
+    {"text": "全程使用中文并列出五类文件", "passed": true, "evidence": "开头及结果表均使用中文，完整列出计划说明书、标准条款、监管协议、托管协议、尽调报告。"},
+    {"text": "生成两套完整旧稿和可查看的新数据", "passed": true, "evidence": "明确案例A/B各五份完整旧稿，并展示随机数据预览和Excel位置。"},
+    {"text": "刷稿前展示旧值到新值并等待用户确认", "passed": true, "evidence": "设置参与方、财务和项目参数对照表，并明确停下来等待“继续”。"},
+    {"text": "明确旧稿保持不变并报告逐份结果", "passed": true, "evidence": "多处说明旧稿保留，结果表逐份列出状态、产物状态及修订数。"}
+  ]
+}

@@ -17,7 +17,7 @@ def make_docx(path: Path, paragraphs=(), tables=(), insertions=(), track_changes
     for text in insertions:
         body.append(f"<w:p><w:ins w:id=\"1\" w:author=\"dr\" w:date=\"2026-01-01T00:00:00Z\"><w:r><w:t>{text}</w:t></w:r></w:ins></w:p>")
     document = f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="{W}"><w:body>{"".join(body)}</w:body></w:document>'
-    settings = f'<?xml version="1.0" encoding="UTF-8"?><w:settings xmlns:w="{W}">{"<w:trackChanges/>" if track_changes else ""}</w:settings>'
+    settings = f'<?xml version="1.0" encoding="UTF-8"?><w:settings xmlns:w="{W}">{"<w:trackRevisions/>" if track_changes else ""}</w:settings>'
     app = f'<?xml version="1.0" encoding="UTF-8"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>{application}</Application></Properties>'
     comments_xml = f'<?xml version="1.0" encoding="UTF-8"?><w:comments xmlns:w="{W}">' + "".join(f'<w:comment w:id="{index}" w:author="reviewer"><w:p><w:r><w:t>note</w:t></w:r></w:p></w:comment>' for index in range(comments)) + "</w:comments>"
     with ZipFile(path, "w") as archive:

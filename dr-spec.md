@@ -38,13 +38,14 @@ Only reviewed documents and synthetic data may enter versioned fixtures. Git tra
 
 Use central control with local Word execution:
 
-- A firm-hosted Python controller owns structured deal state, transitions, issues, approvals, and package versions in transactional PostgreSQL.
-- Raw Word files and content-addressed artifacts stay on the analyst’s Windows workstation.
-- A C#/.NET Framework 4.8 VSTO add-in provides a Chinese task pane and Word COM execution.
-- The add-in opens an authenticated outbound channel to the controller using mutual TLS, device registration, short-lived credentials, and fencing tokens.
+- A Python controller owns structured deal state, transitions, issues, approvals, and package versions. Kimi Code personal-computer delivery uses workstation-local SQLite; a firm-hosted deployment uses transactional PostgreSQL.
+- Raw Word files and content-addressed artifacts stay on the analyst’s macOS or Windows workstation.
+- A portable Python worker polls the controller, writes native Open XML revisions, verifies the saved DOCX, registers its hash, and opens verified output in Microsoft Word. Kimi Code starts this worker through `controller/dr.py worker`.
+- A C#/.NET Framework 4.8 VSTO add-in remains available as a Windows task pane and Word COM execution frontend.
+- Local workers use authenticated outbound controller requests, device registration, and fencing tokens. A production deployment additionally uses mutual TLS and short-lived credentials.
 - Deterministic code owns state transitions, calculations, hashes, gates, and export eligibility. LLM specialists classify, map, and draft only inside structured role contracts and source evidence.
 
-The first production validation target is Windows 11 with 64-bit Microsoft 365 desktop Word.
+Local Kimi Code delivery targets macOS and Windows with desktop Microsoft Word. The first production validation target remains Windows 11 with 64-bit Microsoft 365 desktop Word.
 
 ## 4. Canonical state and evidence
 
@@ -108,13 +109,22 @@ Conflict procedure:
 ## 7. Word execution and output
 
 - Operate on a versioned copy and preserve original files and hashes.
-- Enable `TrackRevisions` through Word COM for every edit and preserve existing revisions/comments.
-- Use semantic ranges and pre/post hashes to relocate content safely.
-- Update tables, narrative, headers, footers, footnotes, and TOC through Word.
+- Enable native change tracking for every edit and preserve existing revisions/comments. The VSTO worker uses Word COM; the portable worker writes standards-based `w:ins`, `w:del`, and table revision elements directly into DOCX story parts.
+- Use semantic ranges and pre/post hashes to relocate content safely. The portable worker rejects unsupported structures instead of damaging complex content.
+- Update tables, narrative, headers, footers, and footnotes. The VSTO worker refreshes fields through Word; the portable worker sets `updateFields` so Word refreshes fields when displaying the document.
 - Keep `更新中` in the filename until all accuracy-affecting issues are resolved.
 - Final export requires resolved conflicts, complete required evidence, refreshed dependents, complete critic coverage, and deal-team approval.
 - Preserve a native tracked-changes final document. A clean derivative is produced only after approval through Word; the tracked original remains retained.
-- Reopen and inspect saved artifacts; a successful COM call or file’s existence is not verification.
+- Reopen and inspect saved artifacts structurally, verify their hashes, and exercise real Microsoft Word display in end-to-end release tests. A successful COM call, ZIP write, or file’s existence is not verification.
+
+## 7.1 中文完整场景演示
+
+- Provide two full-size synthetic ABS cases with five old documents each: 计划说明书、标准条款、监管协议、托管协议、尽调报告. Preserve the source chapter, clause, paragraph, and table structure rather than substituting lightweight sample documents.
+- Source documents contribute their full structure and reusable drafting content. Replace real organizations and aliases, personnel, contact details, accounts, metadata, comments, embedded content, and sensitive images. Detect and reject real-name remnants.
+- Generate random but reproducible participant changes, reporting-period updates, financially balanced data, and project parameters. Present key old/new values in Chinese and the complete mapping in Excel before refreshing.
+- Store a reusable baseline containing only desensitized values. `demo-variant` generates another random update scenario against the same full old documents without changing the baseline case.
+- Keep the original old documents unchanged. Compute non-overlapping paragraph-and-character coordinate updates rather than global find-and-replace, apply precise native Word revisions through the real controller and portable worker, continue independent documents after a failure, and report Chinese per-file status and revision counts.
+- The Kimi Code demo skill pauses for user confirmation after presenting new data and opens selected verified Word artifacts on request.
 
 ## 8. Recovery and selective rebasing
 
@@ -151,11 +161,13 @@ Domain replays:
 - Synthetic new-issuer transformation across all five document families with prior-issuer remnant detection.
 - Negative cases for scope mismatches, aliases, negative components, manual overrides, missing evidence, and external edits.
 
-Release acceptance requires Python tests, .NET tests, static checks, domain replays, plugin registration/reload, and real Windows Word end-to-end scenarios on the exact deliverables.
+Release acceptance requires Python tests, .NET tests, static checks, domain replays, plugin registration/reload, and real macOS and Windows Word end-to-end scenarios on the exact deliverables.
 
-## 10. Deferred work
+## 10. Guided improvements and versioning
 
-An Evo/self-modification workflow is deferred until the core refresh system is stable. Plugin upgrades are versioned and tested; existing runs remain bound to their original package version.
+`/dr:start` opens a two-option Chinese operation menu before executing any file operation: the complete random-update scenario first and input-file update second. Input-file update accepts natural-language change requests, reports every exact or ambiguous source location, and executes only after user confirmation through coordinate-bound native Word revisions. Other capabilities remain available through their independent commands. Menu interactions use clickable questions when available and numbered Chinese choices otherwise.
+
+`/dr:evo` captures user improvement requests and turns them into bounded, reviewable changes. Implementation requires explicit user approval before edits, baseline preservation, regression and Chinese behavioral verification, and a separate adoption decision. Existing runs remain bound to their original package version; unverified or declined proposals do not change the active plugin.
 
 ## 11. Build and verification commands
 
@@ -190,7 +202,26 @@ DR_CONTROLLER_URL="http://127.0.0.1:8765" DR_API_TOKEN="local-test-token" \
   --actor "local-tester" --reason "verification complete"
 ```
 
-On the Windows Word target, build and test the add-in:
+On macOS or Windows, `controller/dr.py serve` starts the workstation-local controller without manual `PYTHONPATH` setup. After creating a run and a submission, process it and open the verified artifact in Microsoft Word:
+
+```bash
+.dr/venv/bin/python plugins/managed/dr/controller/dr.py worker RUN_ID --once --open
+.dr/venv/bin/python plugins/managed/dr/controller/dr.py open ARTIFACT_PATH
+```
+
+Omit `--once` to keep polling and sending heartbeats. `DR_ARTIFACT_DIR` overrides the platform-specific local artifact directory.
+
+Generate two complete synthetic cases and refresh a selected case after reviewing its Chinese data preview:
+
+```bash
+.dr/venv/bin/python plugins/managed/dr/controller/dr.py demo-data "synthetic data/完整场景演示" --seed 20261229
+.dr/venv/bin/python plugins/managed/dr/controller/dr.py demo-refresh "synthetic data/完整场景演示/案例A" --output-dir ".dr/demo-results/案例A"
+.dr/venv/bin/python plugins/managed/dr/controller/dr.py demo-variant "synthetic data/完整场景演示/案例A" --seed 998877
+```
+
+The data command rejects nonempty output directories. The refresh command writes Chinese JSON and Markdown summaries and preserves all ten old source documents.
+
+On the Windows Word target, build and test the optional VSTO add-in:
 
 ```powershell
 msbuild plugins/managed/dr/worker/DrWordAddIn/DrWordAddIn.sln /p:Configuration=Release
